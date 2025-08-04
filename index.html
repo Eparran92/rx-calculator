@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prescription Refill Calculator</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; max-width: 400px; margin: auto; background: #f4f6f8; }
+    h1 { text-align: center; color: #2c3e50; }
+    label { display: block; margin-top: 15px; font-weight: bold; }
+    input { padding: 10px; margin: 5px 0; width: 100%; border: 1px solid #ccc; border-radius: 5px; }
+    button { margin-top: 15px; padding: 12px; width: 100%; background: #2c3e50; color: #fff; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; }
+    button:hover { background: #34495e; }
+    .result { margin-top: 20px; background: #fff; padding: 15px; border-radius: 5px; }
+    ul { margin-top: 10px; padding-left: 20px; }
+    li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Prescription Calculator</h1>
+
+  <label for="startDate">Start Date:</label>
+  <input type="date" id="startDate" value="2025-06-20">
+
+  <label for="interval">Interval (days):</label>
+  <input type="number" id="interval" value="28">
+
+  <label for="months">Months:</label>
+  <input type="number" id="months" value="3">
+
+  <label for="earlyFill">Early Fill Days:</label>
+  <input type="number" id="earlyFill" value="2">
+
+  <button onclick="calculateRefills()">Calculate Refill Dates</button>
+
+  <div class="result">
+    <h3>Refill Dates:</h3>
+    <ul id="refillList"></ul>
+  </div>
+
+  <script>
+    function calculateRefills() {
+      const startDate = new Date(document.getElementById('startDate').value);
+      const interval = parseInt(document.getElementById('interval').value);
+      const months = parseInt(document.getElementById('months').value);
+      const earlyFillDays = parseInt(document.getElementById('earlyFill').value);
+      const refillList = document.getElementById('refillList');
+      refillList.innerHTML = '';
+
+      for (let i = 0; i < months; i++) {
+        const refillDate = new Date(startDate);
+        refillDate.setDate(refillDate.getDate() + (interval * i));
+        const earlyFillDate = new Date(refillDate);
+        earlyFillDate.setDate(earlyFillDate.getDate() - earlyFillDays);
+
+        const li = document.createElement('li');
+        li.textContent = `Refill #${i + 1}: ${refillDate.toLocaleDateString()} (Early: ${earlyFillDate.toLocaleDateString()})`;
+        refillList.appendChild(li);
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js');
+    }
+  </script>
+</body>
+</html>
